@@ -79,6 +79,8 @@ CMD ["./kafka-cruise-control-start.sh", "config/cruisecontrol.properties", "9090
   The script `exec`s the JVM, so it receives `SIGTERM` when the container stops.
 - **Fixed endpoint**: The REST API always listens on `0.0.0.0:9090`, overriding `webserver.http.port` and `webserver.http.address`.
 - **Health check**: `GET /kafkacruisecontrol/state` serves as the liveness and readiness check for Compose and Kubernetes.
+  The REST API only opens once Cruise Control has connected to Kafka and found the metrics reporter's topic, so the checks have to allow for a slow start: a startup probe in Kubernetes, `start_period` in Compose.
+  With `webserver.security.enabled=true`, the checks need the credentials of a user who can read the state.
 
 #### Configuration
 
