@@ -153,6 +153,7 @@ Publish the image from a dedicated GitHub Actions workflow (see [CI](#ci)).
 - **Tags**: The release version (e.g. `3.1.0`) and `latest`.
   Release candidates (e.g. `3.1.0-rc1`) get only their version tag, never `latest`.
   Unreleased builds of the `main` branch get `main-<short commit hash>` (e.g. `main-95b3a1f`), and `main` always points to the newest of them.
+  A `main-<short commit hash>` tag never moves to another image, but only the newest 30 are kept (see [CI](#ci)).
 - **Architectures**: `linux/amd64` and `linux/arm64`.
 
 ### CI
@@ -172,6 +173,9 @@ One GitHub Actions workflow builds, scans and publishes the image:
   The workflow pins Trivy's action by commit SHA rather than by tag, since its tags were [compromised in March 2026](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23).
 - **OCI labels**: The workflow adds the `source`, `version`, `revision` and `licenses` labels.
 - **Base images**: The `Dockerfile` pins the base images by version and digest. Dependabot opens pull requests to update them, which the workflow then builds and scans like any other.
+- **Cleanup**: After each push to `main`, a job deletes all but the newest 30 `main-<short commit hash>` images.
+  It never deletes release versions, release candidates, `latest` or `main`.
+  Behind each tag are untagged per-architecture images. The job deletes those together with their tag, and keeps the ones that the remaining tags use.
 
 ### Before publishing
 
